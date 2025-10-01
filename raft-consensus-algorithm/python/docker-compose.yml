@@ -1,0 +1,17 @@
+version: '3'
+services:
+  node1:
+    build: .
+    command: ["python", "raft_node.py", "5001", "1", "node2:5002", "node3:5003", "node4:5004", "node5:5005"]
+  node2:
+    build: .
+    command: ["python", "raft_node.py", "5002", "2", "node1:5001", "node3:5003", "node4:5004", "node5:5005"]
+  node3:
+    build: .
+    command: ["python", "raft_node.py", "5003", "3", "node1:5001", "node2:5002", "node4:5004", "node5:5005"]
+  node4:
+    build: .
+    command: ["python", "raft_node.py", "5004", "4", "node1:5001", "node2:5002", "node3:5003", "node5:5005"]
+  node5:
+    build: .
+    command: ["python", "raft_node.py", "5005", "5", "node1:5001", "node2:5002", "node3:5003", "node4:5004"]

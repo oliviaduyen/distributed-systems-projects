@@ -1,0 +1,123 @@
+services:
+  coordinator:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    image: coordinator:latest
+    container_name: coordinator
+    depends_on:
+      - participant1
+      - participant2
+      - participant3
+      - participant4
+      - participant5
+    command: python coordinator.py
+    networks:
+      - twopc_net
+
+  participant1:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    image: participant1:latest
+    container_name: participant1
+    command: python participant.py participant1 50051 java_coordinator:60051
+    networks:
+      - twopc_net
+
+  participant2:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    image: participant2:latest
+    container_name: participant2
+    command: python participant.py participant2 50052 java_coordinator:60051
+    networks:
+      - twopc_net
+
+  participant3:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    image: participant3:latest
+    container_name: participant3
+    command: python participant.py participant3 50053 java_coordinator:60051
+    networks:
+      - twopc_net
+
+  participant4:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    image: participant4:latest
+    container_name: participant4
+    command: python participant.py participant4 50054 java_coordinator:60051
+    networks:
+      - twopc_net
+
+  participant5:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    image: participant5:latest
+    container_name: participant5
+    command: python participant.py participant5 50055 java_coordinator:60051
+    networks:
+      - twopc_net
+
+
+  javaparticipant1:
+    build: .
+    container_name: javaparticipant1
+    networks:
+      - twopc_net
+    ports:
+      - "60052:60052"
+    command: ["java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "participant", "javaparticipant1", "60052", "true", "participant1", "50051"]
+  javaparticipant2:
+    build: .
+    container_name: javaparticipant2
+    networks:
+      - twopc_net
+    ports:
+      - "60053:60053"
+    command: ["java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "participant", "javaparticipant2", "60053", "true","participant2", "50052"]
+
+  javaparticipant3:
+    build: .
+    container_name: javaparticipant3
+    networks:
+      - twopc_net
+    ports:
+      - "60054:60054"
+    command: ["java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "participant", "javaparticipant3", "60054", "true","participant3", "50053"]
+
+  javaparticipant4:
+    build: .
+    container_name: javaparticipant4
+    networks:
+      - twopc_net
+    ports:
+      - "60055:60055"
+    command: ["java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "participant", "javaparticipant4", "60055", "true", "participant4", "50054"]
+  javaparticipant5:
+    build: .
+    container_name: javaparticipant5
+    networks:
+      - twopc_net
+    ports:
+      - "60056:60056"
+    command: ["java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "participant", "javaparticipant5", "60056", "true", "participant5", "50055"]
+  javacoordinator:
+    build: .
+    container_name: javacoordinator
+    networks:
+      - twopc_net
+    ports:
+      - "60051:60051"
+
+    command: ["java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "coordinator"]
+
+networks:
+  twopc_net:
+    driver: bridge

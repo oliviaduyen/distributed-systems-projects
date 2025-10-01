@@ -1,0 +1,63 @@
+plugins {
+    id 'java'
+    id 'com.google.protobuf' version '0.9.4'
+    id 'application'
+    id 'com.github.johnrengelman.shadow' version '8.1.1' // Add Shadow JAR plugin
+}
+
+group = 'com.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.grpc:grpc-netty-shaded:1.58.0'
+    implementation 'io.grpc:grpc-protobuf:1.58.0'
+    implementation 'io.grpc:grpc-stub:1.58.0'
+    implementation 'com.google.protobuf:protobuf-java:3.24.0'
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
+
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// Protobuf Compilation
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:3.24.0'
+    }
+    plugins {
+        grpc {
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.58.0'
+        }
+    }
+    generateProtoTasks {
+        all().configureEach {
+            plugins {
+                grpc {}
+            }
+        }
+    }
+}
+
+// Define the main application class
+application {
+    mainClass = 'com.example.Main'  // Ensure this matches your actual main class
+}
+
+// Generate a Fat JAR with dependencies
+shadowJar {
+    mergeServiceFiles()
+    archiveBaseName.set('DsAssignment')
+    archiveClassifier.set('')
+    archiveVersion.set('1.0-SNAPSHOT')
+    manifest {
+        attributes(
+                'Main-Class': 'com.example.Main' // Ensure this matches your actual main class
+        )
+    }
+}
+
+// Ensure the shadow JAR is built when running Gradle build
+build.dependsOn shadowJar

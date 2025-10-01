@@ -1,0 +1,54 @@
+# Build outputs
+**/build/
+**/bin/
+**/target/
+**/.gradle/
+**/gradle/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+
+# Docker
+.dockerignore
+
+# Generated files
+**/generated/
+**/extracted-**/
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# Gradle wrapper (keeping gradlew and gradlew.bat but ignoring jar)
+gradle-wrapper.jar

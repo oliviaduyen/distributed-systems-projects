@@ -1,0 +1,80 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.google.protobuf' version '0.8.18'
+    id 'com.github.johnrengelman.shadow' version '7.1.2'
+}
+
+group = 'com.example'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // gRPC and Protobuf dependencies
+    implementation 'io.grpc:grpc-netty-shaded:1.48.0'
+    implementation 'io.grpc:grpc-protobuf:1.48.0'
+    implementation 'io.grpc:grpc-stub:1.48.0'
+    // Add grpc-api to ensure runtime classes like io.grpc.Channel are available
+    implementation 'io.grpc:grpc-api:1.48.0'
+
+    // Provides the javax.annotation.Generated class for Java 11+
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
+
+    // Testing dependency
+    testImplementation 'junit:junit:4.13.2'
+}
+
+sourceCompatibility = JavaVersion.VERSION_11
+targetCompatibility = JavaVersion.VERSION_11
+
+// Protobuf plugin configuration to generate Java sources and gRPC stubs.
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:3.19.4'
+    }
+    plugins {
+        grpc {
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.48.0'
+        }
+    }
+    generateProtoTasks {
+        all().each { task ->
+            task.plugins {
+                grpc { }
+            }
+        }
+    }
+}
+
+// Application configuration: set the main class for your server.
+application {
+    mainClass = 'com.example.Main'
+}
+
+// Custom task to run the client application locally.
+task runClient(type: JavaExec) {
+    mainClass = 'com.example.TestClient'
+    classpath = sourceSets.main.runtimeClasspath
+    // Pass command-line arguments to the client (adjust as necessary)
+    args "javanode1:60051"
+}
+
+// Configure the Shadow plugin to create a fat jar including all runtime dependencies.
+shadowJar {
+    archiveFileName = 'DsAssignment-1.0-SNAPSHOT.jar'
+    mergeServiceFiles()
+}
+
+// Optional: Configure the jar task if you need a normal jar in addition to the shadow jar.
+jar {
+    manifest {
+        attributes 'Main-Class': 'com.example.Main'
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

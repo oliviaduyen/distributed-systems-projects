@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "twopc";
+option java_outer_classname = "TwoPhaseCommitServiceOuterClass";
+
+package twopc;
+
+service TwoPhaseCommitService {
+  rpc Vote (VoteRequest) returns (VoteResponse);
+  rpc Decision (DecisionRequest) returns (DecisionResponse);
+}
+
+service Participant {
+  rpc OnVoteRequest (VoteRequest) returns (VoteResponse);
+}
+
+message VoteRequest {
+  string transaction_id = 1;
+  string transaction_data = 2;
+}
+
+message VoteResponse {
+  string node_id = 1;
+  bool vote_commit = 2;
+  string decision = 3;
+  string participant_id = 4;
+}
+
+message DecisionRequest {
+  string transaction_id = 1;
+  bool global_commit = 2;
+}
+
+message DecisionResponse {
+  string node_id = 1;
+  string status = 2;
+}

@@ -1,0 +1,115 @@
+services:
+  node1:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    container_name: node1
+    ports:
+      - "5001:5001"
+    networks:
+      - raft_net
+    command: [ "python", "raft_node.py", "5001", "1", "node2:5002", "node3:5003", "node4:5004", "node5:5005" ]
+  node2:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    container_name: node2
+    ports:
+      - "5002:5002"
+    networks:
+      - raft_net
+    command: [ "python", "raft_node.py", "5002", "2", "node1:5001", "node3:5003", "node4:5004", "node5:5005" ]
+  node3:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    container_name: node3
+    ports:
+      - "5003:5003"
+    networks:
+      - raft_net
+    command: [ "python", "raft_node.py", "5003", "3", "node1:5001", "node2:5002", "node4:5004", "node5:5005" ]
+  node4:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    container_name: node4
+    ports:
+      - "5004:5004"
+    networks:
+      - raft_net
+    command: [ "python", "raft_node.py", "5004", "4", "node1:5001", "node2:5002", "node3:5003", "node5:5005" ]
+  node5:
+    build:
+      context: ./python
+      dockerfile: Dockerfile
+    container_name: node5
+    ports:
+      - "5005:5005"
+    networks:
+      - raft_net
+    command: [ "python", "raft_node.py", "5005", "5", "node1:5001", "node2:5002", "node3:5003", "node4:5004" ]
+
+  javanode1:
+    build: .
+    container_name: javanode1
+    networks:
+      - raft_net
+    ports:
+      - "60051:60051"
+    command: [ "java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "1", "javanode2:60052", "javanode3:60053", "javanode4:60054", "javanode5:60055" ]
+
+  javanode2:
+    build: .
+    container_name: javanode2
+    networks:
+      - raft_net
+    ports:
+      - "60052:60052"
+    command: [ "java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "2", "javanode1:60051", "javanode3:60053", "javanode4:60054", "javanode5:60055" ]
+
+  javanode3:
+    build: .
+    container_name: javanode3
+    networks:
+      - raft_net
+    ports:
+      - "60053:60053"
+    command: [ "java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "3", "javanode1:60051", "javanode2:60052", "javanode4:60054", "javanode5:60055" ]
+
+  javanode4:
+    build: .
+    container_name: javanode4
+    networks:
+      - raft_net
+    ports:
+      - "60054:60054"
+    command: [ "java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "4", "javanode1:60051", "javanode2:60052", "javanode3:60053", "javanode5:60055" ]
+
+  javanode5:
+    build: .
+    container_name: javanode5
+    networks:
+      - raft_net
+    ports:
+      - "60055:60055"
+    command: [ "java", "-jar", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "5", "javanode1:60051", "javanode2:60052", "javanode3:60053", "javanode4:60054" ]
+
+  client:
+    build: .
+    container_name: client
+    networks:
+      - raft_net
+    depends_on:
+      - javanode1
+      - javanode2
+      - javanode3
+      - javanode4
+      - javanode5
+    # Override the command to run the client. The -cp option allows us to specify the jar and then the main class.
+    command: [ "java", "-cp", "build/libs/DsAssignment-1.0-SNAPSHOT.jar", "com.example.TestClient", "javanode1:60051" ]
+
+
+networks:
+  raft_net:
+    driver: bridge
